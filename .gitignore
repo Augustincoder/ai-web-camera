@@ -1,0 +1,44 @@
+# Language
+__pycache__/
+*.py[cod]
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+.cursor/
+*.swp
+
+# Venv
+.venv/
+venv/
+
+# Analysis
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Data
+*.db
+*.sqlite*
+data/input/*
+data/previews/*
+data/clips/*
+data/db/*
+!data/input/.gitkeep
+!data/previews/.gitkeep
+!data/clips/.gitkeep
+!data/db/.gitkeep
+
+# Models
+models/*.pt
+!models/.gitkeep
+
+# OS
+.DS_Store

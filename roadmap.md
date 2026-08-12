@@ -15,7 +15,7 @@ Qurilma: Acer Aspire 3, Intel Core i5, 8 GB RAM, 128 GB SSD, 1 TB HDD, Kubuntu.
 | Vazifa | Holat |
 |---|---|
 | MP4 tahlili, bitta 720p manba | Ha |
-| YOLO nano modelini CPU’da ishlatish | Ha, sekinroq |
+| YOLO modelini GPU’da ishlatish | Ha, tezroq |
 | Person detection va tracking | Ha |
 | Ustki kiyim rangini taxmin qilish | Ha |
 | SQLite qidiruvi va clip kesish | Ha |
@@ -83,7 +83,7 @@ Keyingi, ixtiyoriy jihozlar:
 - 720p USB webcam yoki eski Android telefonni lokal IP kamera qilish.
 - Laptop sovutish stendi.
 - 16 GB RAM — eng foydali upgrade.
-- Real-time yoki ko‘p kamera kerak bo‘lgandagina NVIDIA GPU’li qurilma.
+- Mavjud NVIDIA GeForce MX330 GPU'dan hisoblashda to'liq foydalanish.
 
 Kamera sotib olishdan oldin asosiy pipeline’ni MP4 bilan isbotlang.
 
@@ -93,7 +93,7 @@ Kamera sotib olishdan oldin asosiy pipeline’ni MP4 bilan isbotlang.
 |---|---|
 | Video o‘qish, preview | OpenCV |
 | Person detection/tracking | Ultralytics YOLO + ByteTrack |
-| Hisoblash | PyTorch CPU |
+| Hisoblash | PyTorch (CUDA/GPU) |
 | Kiyim rangi | OpenCV HSV |
 | Hodisalar indeksi | SQLite |
 | Clip kesish | FFmpeg |
@@ -367,7 +367,7 @@ Dastlab yozish va og‘ir AI tahlilni bitta jarayonda aralashtirmang.
 
 Tayyorlik mezoni: 10 daqiqalik yozuv diskka tushadi, indekslanadi va rang bo‘yicha clip qaytaradi.
 
-## CPU va 8 GB RAM optimizatsiyasi
+## GPU (CUDA) va 8 GB RAM optimizatsiyasi
 
 1. Nano modeldan foydalaning.
 2. Faqat person klassini qoldiring.
@@ -505,7 +505,7 @@ MVP ishonchli ishlagach:
 3. Eshik yoki yo‘lak uchun zone/ROI.
 4. Masalan, 7 kundan eski videoni xavfsiz tozalash siyosati.
 5. 16 GB RAM.
-6. NVIDIA GPU bilan real-time yoki ko‘p kamera.
+6. Kattaroq va kuchliroq GPU bilan real-time yoki ko‘p kamera.
 7. Erkin Uzbek so‘rovlar uchun local LLM/API; maxfiylik va xarajatni avval baholang.
 
 ## Boshlash tartibi

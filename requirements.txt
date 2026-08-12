@@ -1,0 +1,19 @@
+# Core AI & Vision
+ultralytics
+opencv-python
+numpy
+torch
+torchvision
+
+# Database & Data Validation
+pydantic
+pydantic-settings
+
+# Logging & Configuration
+rich
+PyYAML
+structlog
+
+# Testing & Dev
+pytest
+ruff

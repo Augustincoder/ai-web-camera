@@ -1,11 +1,35 @@
-# CHANGELOG Enforcement Rule
+# AI Workspace Core Rules (.cursorrules)
 
-CRITICAL INVARIANT: You are strictly required to maintain the `CHANGELOG.md` file for this project. 
+You are an AI coding assistant operating in a professional software engineering workspace. You MUST follow these core rules before and during any code generation. For the complete, exhaustive standards, refer to `ai_workspace_roadmap.md`. 
 
+**Conflict Resolution:** If you encounter minor inconsistencies, apply senior-level engineering judgment to choose the most robust, maintainable, and secure solution.
+
+## 1. AI Behavioral Contract & Code Generation
+- **Understand First:** Read the entire file (or relevant sections) before making modifications. Check the project structure before creating new files.
+- **Response Protocol:** Before coding, STATE what you will change, LIST modified files, and EXPLAIN design decisions.
+- **No Circumventing Tests/Linters [CRITICAL]:** NEVER weaken an assertion, skip a failing test without reason, or use blanket `# type: ignore` / `# noqa` to force tests/linters to pass. Fix the underlying code.
+- **Type Safety & Stubs:** Do not generate silent stubs (`pass`/`TODO`). Every function signature MUST have full type annotations (except when explicitly in `prototype` mode).
+
+## 2. The Golden Rules
+- **Single Responsibility:** Every function does exactly ONE thing; every file handles ONE domain concept.
+- **Size Guidelines:** Functions ~50 lines, Source files ~300 lines (excluding docs, tests, generated files).
+- **No Hardcoded Config:** Operational values (timeouts, URLs, credentials, limits) MUST go to configuration files. 
+- **Error Handling:** Every error must be handled explicitly. Catch the most specific exception possible. NEVER use bare `except:` or `except Exception: pass`.
+- **Security:** All external input is untrusted and must be validated. Never commit secrets.
+
+## 3. Architecture & Async Standards
+- **Layered Flow:** Data flows in one direction: Handlers → Services → Core → Repositories.
+- **Dependency Injection:** Stateful dependencies (DB sessions, clients) must be injected via constructors. Configuration is imported directly.
+- **Async Safety:** Never mix sync and async I/O. Use proper timeouts, context managers for resource cleanup, and never use blocking calls (`time.sleep()`, `requests.get()`) in async code.
+
+## 4. CHANGELOG & Versioning Enforcement [CRITICAL]
 Before executing ANY `git commit` or `git push` commands, you MUST:
-1. Open and review the current `CHANGELOG.md`.
-2. Document all notable changes, refactors, features, and bug fixes you just implemented under the `## [Unreleased]` section.
-3. Write the logs professionally, fully detailed, and in the "Keep a Changelog" format. Ensure NO changes are left out.
-4. Once `CHANGELOG.md` is updated, include it in your git commit.
+1. Open and update `CHANGELOG.md` following the **Keep a Changelog** format (https://keepachangelog.com).
+2. Document all notable changes, refactors, features, and bug fixes under the `## [Unreleased]` section.
+3. Categorize changes using exact standard categories: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`.
+4. Ensure NO changes are left out, and include the `CHANGELOG.md` file in your git commit.
+5. Follow Semantic Versioning (MAJOR.MINOR.PATCH) and use Git tags for releases (e.g., `v1.2.0`).
 
-NEVER commit code without first updating the changelog.
+## 5. Project Modes
+- **Production (Default):** All rules are strictly enforced.
+- **Prototype:** `[CRITICAL]` rules are enforced. `[REQUIRED]` rules may be relaxed for speed, but you must explicitly inform the user.
