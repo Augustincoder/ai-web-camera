@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Phase 8:** Implemented **Gaussian Weighting Mask** (Spatial Smoothing) in `color_analyzer.py`. This focuses color counting strictly on the physical center of the detected person (the torso) while mathematically ignoring background edges (e.g. chairs, walls), vastly improving detection accuracy in complex environments.
 - **Phase 8:** Implemented **Temporal Smoothing** in `pipeline.py` to aggregate color history per tracked individual and save only the most confident dominant color, preventing glare-induced false positives.
 - **Phase 8:** Refined HSV boundaries in `color_analyzer.py` (specifically for Black and Gray) and centralized torso cropping to improve color accuracy.
 - CLI tool `cli_live_record.py` (`src/ai_web_camera/handlers/cli_live_record.py`) to connect to live IP Camera streams and automatically save recordings in manageable timed chunks (e.g., 2 minutes) using `VideoWriter` context manager handling.

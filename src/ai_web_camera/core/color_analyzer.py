@@ -86,29 +86,44 @@ class ColorAnalyzer:
 
             # Convert to HSV
             hsv_crop = cv2.cvtColor(torso_crop, cv2.COLOR_BGR2HSV)
+            ch, cw = hsv_crop.shape[:2]
             
-            # Calculate pixel counts for each color
-            color_counts: dict[str, int] = {}
-            total_pixels = hsv_crop.shape[0] * hsv_crop.shape[1]
+            # Create a 2D Gaussian mask centered in the crop to heavily penalize 
+            # background pixels at the edges (like chairs/walls) and prioritize the chest.
+            sigma_x = max(1.0, cw / 5.0)
+            sigma_y = max(1.0, ch / 5.0)
+            x_kernel = cv2.getGaussianKernel(cw, sigma_x)
+            y_kernel = cv2.getGaussianKernel(ch, sigma_y)
+            gaussian_mask = y_kernel * x_kernel.T
+            
+            # Normalize so the maximum weight at the center is 1.0
+            if gaussian_mask.max() > 0:
+                gaussian_mask /= gaussian_mask.max()
+                
+            # Calculate weighted pixel counts for each color
+            color_counts: dict[str, float] = {}
+            total_weight = float(np.sum(gaussian_mask))
             
             for crange in self.color_ranges:
                 mask = cv2.inRange(hsv_crop, crange.lower, crange.upper)
-                count = cv2.countNonZero(mask)
+                
+                # Mask is 255 where color matches. Convert to boolean 1 or 0 and multiply by weights
+                weighted_count = np.sum((mask > 0) * gaussian_mask)
                 
                 # Combine multiple ranges for the same color (e.g. Red)
                 if crange.name in color_counts:
-                    color_counts[crange.name] += count
+                    color_counts[crange.name] += float(weighted_count)
                 else:
-                    color_counts[crange.name] = count
+                    color_counts[crange.name] = float(weighted_count)
                     
-            if not color_counts:
+            if not color_counts or total_weight <= 0:
                 return "Unknown", 0.0
                 
             # Find the dominant color
             dominant_color = max(color_counts.items(), key=lambda item: item[1])
             name, count = dominant_color
             
-            confidence = float(count / total_pixels) if total_pixels > 0 else 0.0
+            confidence = float(count / total_weight)
             
             # If the confidence is too low, we might not be sure
             if confidence < 0.10:
