@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- CLI tool `cli_live_record.py` (`src/ai_web_camera/handlers/cli_live_record.py`) to connect to live IP Camera streams and automatically save recordings in manageable timed chunks (e.g., 2 minutes) using `VideoWriter` context manager handling.
 - `VideoClipper` module (`src/ai_web_camera/core/clipper.py`) to fast-extract video segments using FFmpeg without re-encoding.
 - CLI tool `cli_search.py` (`src/ai_web_camera/handlers/cli_search.py`) to query the database by color and automatically extract corresponding video clips.
 - `mock_db_event.py` helper script to generate fake detection events for testing.
