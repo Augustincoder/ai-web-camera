@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `VideoClipper` module (`src/ai_web_camera/core/clipper.py`) to fast-extract video segments using FFmpeg without re-encoding.
+- CLI tool `cli_search.py` (`src/ai_web_camera/handlers/cli_search.py`) to query the database by color and automatically extract corresponding video clips.
+- `mock_db_event.py` helper script to generate fake detection events for testing.
 - `DatabaseManager` context manager (`src/ai_web_camera/core/db_manager.py`) to handle SQLite connections, schema initialization, and querying.
 - `events` table creation with indexes on `color` and `video_path` for fast retrieval.
 - CLI tool `cli_index.py` (`src/ai_web_camera/handlers/cli_index.py`) that integrates detection, tracking, color analysis, and database insertion, filtering out duplicate track IDs.
