@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `ColorAnalyzer` module (`src/ai_web_camera/core/color_analyzer.py`) to estimate the dominant clothing color of the upper body using OpenCV HSV color space masking.
+- Integrated `DetectionEvent` model in `types.py` to structure and bundle Track ID, Bounding Box, Color, and Confidence.
+- CLI tool `cli_color.py` (`src/ai_web_camera/handlers/cli_color.py`) to test the full pipeline (Detection -> Tracking -> Color Analysis) and save annotated output.
 - `lap` dependency in `requirements.txt` to support advanced YOLO tracking algorithms.
 - Tracking capability using YOLO's built-in ByteTrack mechanism in `PersonDetector.track()` (`src/ai_web_camera/core/detector.py`).
 - Extracted `track_id` added to `BoundingBox` model (`src/ai_web_camera/types.py`) to uniquely identify people across frames.
