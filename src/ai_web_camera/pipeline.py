@@ -118,20 +118,21 @@ class SmartCameraPipeline:
                         current_time_sec = frame_idx / metadata.fps if metadata.fps > 0 else 0.0
                         
                         for box in bboxes:
-                            if box.track_id is None:
-                                continue
+                            # If ByteTrack fails to assign an ID (due to low confidence or camouflage),
+                            # group it into a generic Track 0 so we don't lose the detection completely.
+                            current_track_id = box.track_id if box.track_id is not None else 0
                                 
                             color_name, color_conf = color_analyzer.estimate_color(frame, box)
                             if color_name != "Unknown":
                                 from ai_web_camera.models import DetectionEvent
                                 event = DetectionEvent(
-                                    track_id=box.track_id,
+                                    track_id=current_track_id,
                                     bbox=box,
                                     color=color_name,
                                     color_confidence=color_conf,
                                     timestamp_sec=current_time_sec
                                 )
-                                track_history[box.track_id].append(event)
+                                track_history[current_track_id].append(event)
                                 
                 # Post-Processing: Find the most dominant color for each track_id (Temporal Smoothing)
                 saved_count = 0

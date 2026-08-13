@@ -31,12 +31,12 @@ class ColorAnalyzer:
         # OpenCV uses H: 0-179, S: 0-255, V: 0-255
         self.color_ranges = [
             # Black, White, Gray (Achromatic)
-            # Black: low value (brightness). Allow a bit more brightness (V up to 75) if Saturation is very low.
-            HSVRange("Black", np.array([0, 0, 0]), np.array([179, 255, 75])),
+            # Black: low value (brightness). Allow a bit more brightness (V up to 130) because cameras auto-expose.
+            HSVRange("Black", np.array([0, 0, 0]), np.array([179, 255, 130])),
             # White: low saturation, very high value.
-            HSVRange("White", np.array([0, 0, 200]), np.array([179, 40, 255])),
+            HSVRange("White", np.array([0, 0, 180]), np.array([179, 50, 255])),
             # Gray: low saturation, medium value.
-            HSVRange("Gray", np.array([0, 0, 76]), np.array([179, 40, 199])),
+            HSVRange("Gray", np.array([0, 0, 76]), np.array([179, 60, 200])),
             
             # Chromatic colors
             HSVRange("Red", np.array([0, 70, 50]), np.array([10, 255, 255])),

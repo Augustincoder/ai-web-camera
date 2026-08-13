@@ -19,10 +19,10 @@ class AppConfig(BaseSettings):
     database_url: str = "sqlite:///data/db/events.sqlite3"
 
     # --- Inference ---
-    yolo_model_path: str = "models/yolo11n.pt"
+    yolo_model_path: str = "models/yolo11s.pt"
     detection_confidence: float = 0.40
     frame_stride: int = 4
-    imgsz: int = 416
+    imgsz: int = 640
     device: str = "cuda"  # Auto-detects in app or can be overridden via env
     
     # --- Paths ---

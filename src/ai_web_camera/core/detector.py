@@ -103,7 +103,7 @@ class PersonDetector:
                 frame,
                 device=self.device,
                 classes=[YOLO_PERSON_CLASS_ID],
-                conf=config.detection_confidence,
+                conf=0.15,
                 imgsz=config.imgsz,
                 persist=True,  # Crucial for maintaining tracking IDs across frames
                 tracker="bytetrack.yaml",
