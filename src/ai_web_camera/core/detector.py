@@ -92,3 +92,51 @@ class PersonDetector:
             bboxes.append(bbox)
             
         return bboxes
+
+    def track(self, frame: np.ndarray) -> list[BoundingBox]:
+        """
+        Runs object tracking on a sequence of frames, assigning consistent track_ids.
+        Should be called consecutively on sequential frames.
+        """
+        try:
+            results = self.model.track(
+                frame,
+                device=self.device,
+                classes=[YOLO_PERSON_CLASS_ID],
+                conf=config.detection_confidence,
+                imgsz=config.imgsz,
+                persist=True,  # Crucial for maintaining tracking IDs across frames
+                tracker="bytetrack.yaml",
+                verbose=False
+            )
+        except Exception as e:
+            raise InferenceError(f"Inference failed during tracking: {e}") from e
+
+        bboxes: list[BoundingBox] = []
+        if not results:
+            return bboxes
+
+        boxes = results[0].boxes
+        if boxes is None:
+            return bboxes
+
+        for box in boxes:
+            coords = box.xyxy[0].cpu().numpy()
+            conf = float(box.conf[0].cpu().item())
+            
+            # tracking IDs might be None if the tracker hasn't confidently tracked it yet
+            track_id = None
+            if box.id is not None:
+                track_id = int(box.id[0].cpu().item())
+                
+            bbox = BoundingBox(
+                x1=float(coords[0]),
+                y1=float(coords[1]),
+                x2=float(coords[2]),
+                y2=float(coords[3]),
+                confidence=conf,
+                track_id=track_id
+            )
+            bboxes.append(bbox)
+            
+        return bboxes

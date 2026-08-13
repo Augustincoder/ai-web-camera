@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `lap` dependency in `requirements.txt` to support advanced YOLO tracking algorithms.
+- Tracking capability using YOLO's built-in ByteTrack mechanism in `PersonDetector.track()` (`src/ai_web_camera/core/detector.py`).
+- Extracted `track_id` added to `BoundingBox` model (`src/ai_web_camera/types.py`) to uniquely identify people across frames.
+- CLI tool `cli_track.py` (`src/ai_web_camera/handlers/cli_track.py`) to test object tracking and generate previews with track IDs.
 - `PersonDetector` wrapper in `src/ai_web_camera/core/detector.py` utilizing Ultralytics YOLO (`yolo11n.pt`) to detect people (`class=0`). Includes dynamic fallback to CPU if the GPU compute capability is outdated for modern PyTorch.
 - `VideoWriter` context manager in `src/ai_web_camera/core/video_writer.py` to safely encode and save output frames (MP4).
 - CLI tool `cli_detect.py` (`src/ai_web_camera/handlers/cli_detect.py`) to run the detection pipeline and save an annotated preview video.

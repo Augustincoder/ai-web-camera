@@ -10,6 +10,7 @@ class BoundingBox(BaseModel):
     x2: float
     y2: float
     confidence: float
+    track_id: int | None = None
 
 class DetectionEvent(BaseModel):
     track_id: int
