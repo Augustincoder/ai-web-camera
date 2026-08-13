@@ -118,7 +118,7 @@ class SmartCameraPipeline:
                                 
                             color_name, color_conf = color_analyzer.estimate_color(frame, box)
                             if color_name != "Unknown":
-                                from ai_web_camera.types import DetectionEvent
+                                from ai_web_camera.models import DetectionEvent
                                 event = DetectionEvent(
                                     track_id=box.track_id,
                                     bbox=box,

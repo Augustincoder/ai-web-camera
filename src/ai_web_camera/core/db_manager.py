@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from ai_web_camera.exceptions import AppError
-from ai_web_camera.types import DetectionEvent
+from ai_web_camera.models import DetectionEvent
 
 logger = logging.getLogger(__name__)
 

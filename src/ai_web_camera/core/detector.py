@@ -14,7 +14,7 @@ except ImportError as e:
 from ai_web_camera.config import config
 from ai_web_camera.constants import YOLO_PERSON_CLASS_ID
 from ai_web_camera.exceptions import InferenceError
-from ai_web_camera.types import BoundingBox
+from ai_web_camera.models import BoundingBox
 
 logger = logging.getLogger(__name__)
 

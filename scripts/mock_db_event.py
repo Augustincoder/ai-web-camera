@@ -3,7 +3,7 @@ Helper script to mock a database entry for testing search and clipping.
 """
 from pathlib import Path
 from ai_web_camera.core.db_manager import DatabaseManager
-from ai_web_camera.types import DetectionEvent, BoundingBox
+from ai_web_camera.models import DetectionEvent, BoundingBox
 
 def main():
     db_path = Path("data/db/events.db")

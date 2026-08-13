@@ -8,7 +8,7 @@ import cv2
 import numpy as np
 
 from ai_web_camera.exceptions import AppError
-from ai_web_camera.types import BoundingBox
+from ai_web_camera.models import BoundingBox
 
 logger = logging.getLogger(__name__)
 

@@ -15,7 +15,7 @@ from ai_web_camera.core.detector import PersonDetector
 from ai_web_camera.core.video_reader import VideoReader
 from ai_web_camera.core.video_writer import VideoWriter
 from ai_web_camera.exceptions import AppError
-from ai_web_camera.types import BoundingBox
+from ai_web_camera.models import BoundingBox
 
 logging.basicConfig(level=logging.WARNING)
 logger = logging.getLogger(__name__)
