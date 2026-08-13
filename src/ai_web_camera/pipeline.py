@@ -87,7 +87,9 @@ class SmartCameraPipeline:
         return self
 
     def index_events(self) -> "SmartCameraPipeline":
-        """Indexes the newly recorded videos into the database."""
+        """Indexes the newly recorded videos into the database using Temporal Smoothing."""
+        from collections import defaultdict
+        
         console.print(f"\n[bold magenta]=== 2. INDEXING PHASE ===[/bold magenta]")
         if not self.recorded_files:
             console.print("[yellow]No files were recorded in this session. Skipping index.[/yellow]")
@@ -99,7 +101,10 @@ class SmartCameraPipeline:
         with DatabaseManager(self.db_path) as db:
             for video_path in self.recorded_files:
                 console.print(f"Indexing video: [cyan]{video_path.name}[/cyan]")
-                logged_track_ids: set[int] = set()
+                
+                # Dictionary to store all detection events for a track_id over time
+                # track_id -> list of DetectionEvent objects
+                track_history: dict[int, list] = defaultdict(list)
                 
                 with VideoReader(video_path) as reader:
                     metadata = reader.metadata
@@ -113,7 +118,7 @@ class SmartCameraPipeline:
                         current_time_sec = frame_idx / metadata.fps if metadata.fps > 0 else 0.0
                         
                         for box in bboxes:
-                            if box.track_id is None or box.track_id in logged_track_ids:
+                            if box.track_id is None:
                                 continue
                                 
                             color_name, color_conf = color_analyzer.estimate_color(frame, box)
@@ -126,10 +131,35 @@ class SmartCameraPipeline:
                                     color_confidence=color_conf,
                                     timestamp_sec=current_time_sec
                                 )
-                                db.insert_event(video_path.name, event)
-                                logged_track_ids.add(box.track_id)
+                                track_history[box.track_id].append(event)
                                 
-                console.print(f"Found and indexed [green]{len(logged_track_ids)}[/green] unique people.")
+                # Post-Processing: Find the most dominant color for each track_id (Temporal Smoothing)
+                saved_count = 0
+                for track_id, events in track_history.items():
+                    if not events:
+                        continue
+                        
+                    # Frequency count of colors
+                    color_counts = defaultdict(float)
+                    for ev in events:
+                        # Weight by confidence to give better detections more importance
+                        color_counts[ev.color] += ev.color_confidence
+                        
+                    # Find the best color
+                    best_color = max(color_counts.items(), key=lambda item: item[1])[0]
+                    
+                    # Find the earliest event that matches this best color
+                    best_event = None
+                    for ev in events:
+                        if ev.color == best_color:
+                            best_event = ev
+                            break
+                            
+                    if best_event:
+                        db.insert_event(video_path.name, best_event)
+                        saved_count += 1
+                                
+                console.print(f"Found and indexed [green]{saved_count}[/green] unique people.")
         return self
 
     def search_and_clip(self, color: str, padding: float = 2.0, duration: float = 5.0) -> "SmartCameraPipeline":

@@ -31,13 +31,14 @@ class ColorAnalyzer:
         # OpenCV uses H: 0-179, S: 0-255, V: 0-255
         self.color_ranges = [
             # Black, White, Gray (Achromatic)
-            HSVRange("Black", np.array([0, 0, 0]), np.array([179, 255, 50])),
-            HSVRange("White", np.array([0, 0, 200]), np.array([179, 30, 255])),
-            HSVRange("Gray", np.array([0, 0, 50]), np.array([179, 40, 200])),
+            # Black: low value (brightness). Allow a bit more brightness (V up to 75) if Saturation is very low.
+            HSVRange("Black", np.array([0, 0, 0]), np.array([179, 255, 75])),
+            # White: low saturation, very high value.
+            HSVRange("White", np.array([0, 0, 200]), np.array([179, 40, 255])),
+            # Gray: low saturation, medium value.
+            HSVRange("Gray", np.array([0, 0, 76]), np.array([179, 40, 199])),
             
             # Chromatic colors
-            # Red wraps around the hue axis, so we'll handle it below as two ranges, 
-            # but for simplicity we define two red ranges and combine later or just evaluate both.
             HSVRange("Red", np.array([0, 70, 50]), np.array([10, 255, 255])),
             HSVRange("Red", np.array([160, 70, 50]), np.array([179, 255, 255])),
             HSVRange("Orange", np.array([11, 70, 50]), np.array([25, 255, 255])),
@@ -63,23 +64,19 @@ class ColorAnalyzer:
             x2 = min(w, int(bbox.x2))
             y2 = min(h, int(bbox.y2))
             
-            # Width and height of the bounding box
             box_h = y2 - y1
             box_w = x2 - x1
             
             if box_h <= 10 or box_w <= 10:
                 return "Unknown", 0.0
 
-            # Crop the torso region:
-            # Skip the top 15% (head) and take up to 50% of the height
+            # Crop the torso region more aggressively to avoid background and arms.
+            # Take top 15% to 45% of height, and center 50% of width.
             torso_y1 = y1 + int(box_h * 0.15)
-            torso_y2 = y1 + int(box_h * 0.50)
+            torso_y2 = y1 + int(box_h * 0.45)
+            torso_x1 = x1 + int(box_w * 0.25)
+            torso_x2 = x2 - int(box_w * 0.25)
             
-            # Crop slightly from sides to avoid background inclusion
-            torso_x1 = x1 + int(box_w * 0.15)
-            torso_x2 = x2 - int(box_w * 0.15)
-            
-            # Ensure valid dimensions after shrinking
             if torso_x2 <= torso_x1 or torso_y2 <= torso_y1:
                 return "Unknown", 0.0
 
