@@ -213,7 +213,7 @@ if __name__ == "__main__":
             SmartCameraPipeline(url)
             .record_live(minutes=1.0)       # 1) Record for 1 minute
             .index_events()                 # 2) Index the recording
-            .search_and_clip(color="Red")   # 3) Extract all 'Red' occurrences
+            .search_and_clip(color="Black") # 3) Extract all 'Black' occurrences
         )
     except KeyboardInterrupt:
         console.print("\n[bold yellow]Pipeline interrupted by user.[/bold yellow]")
