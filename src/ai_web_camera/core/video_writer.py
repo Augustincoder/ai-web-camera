@@ -1,7 +1,7 @@
 """
 Video writing module for safely encoding frames to an MP4 file.
 """
-import logging
+import structlog
 from pathlib import Path
 from typing import Any
 
@@ -10,7 +10,7 @@ import numpy as np
 
 from ai_web_camera.exceptions import MediaError
 
-logger = logging.getLogger(__name__)
+logger = structlog.get_logger(__name__)
 
 
 class VideoWriter:

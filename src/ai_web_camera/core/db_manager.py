@@ -1,7 +1,7 @@
 """
 Database manager for SQLite to store and index detection events.
 """
-import logging
+import structlog
 import sqlite3
 from pathlib import Path
 from typing import Any
@@ -9,7 +9,7 @@ from typing import Any
 from ai_web_camera.exceptions import AppError
 from ai_web_camera.models import DetectionEvent
 
-logger = logging.getLogger(__name__)
+logger = structlog.get_logger(__name__)
 
 
 class DatabaseManager:
@@ -63,6 +63,7 @@ class DatabaseManager:
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 video_path TEXT NOT NULL,
                 track_id INTEGER NOT NULL,
+                object_type TEXT NOT NULL,
                 color TEXT NOT NULL,
                 color_confidence REAL NOT NULL,
                 timestamp_sec REAL NOT NULL,
@@ -76,6 +77,8 @@ class DatabaseManager:
         
         # Create indexes for fast searching
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_events_color ON events(color)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_events_object_type ON events(object_type)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_events_color_obj ON events(color, object_type)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_events_video ON events(video_path)")
         
         self._conn.commit()
@@ -92,12 +95,13 @@ class DatabaseManager:
         try:
             cursor.execute("""
                 INSERT INTO events (
-                    video_path, track_id, color, color_confidence, timestamp_sec,
+                    video_path, track_id, object_type, color, color_confidence, timestamp_sec,
                     bbox_x1, bbox_y1, bbox_x2, bbox_y2
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 video_path,
                 event.track_id,
+                event.object_type,
                 event.color,
                 event.color_confidence,
                 event.timestamp_sec,
@@ -111,18 +115,26 @@ class DatabaseManager:
             logger.error("failed_to_insert_event", error=str(e))
             raise AppError(f"Database insert failed: {e}") from e
 
-    def get_events_by_color(self, color: str) -> list[dict[str, Any]]:
+    def get_events_by_color(self, color: str, object_type: str | None = None) -> list[dict[str, Any]]:
         """
-        Searches the database for events matching the specified color.
+        Searches the database for events matching the specified color, and optionally object type.
         """
         if self._conn is None:
             raise AppError("Database connection is not open.")
             
         cursor = self._conn.cursor()
-        cursor.execute("""
-            SELECT * FROM events 
-            WHERE color = ? 
-            ORDER BY timestamp_sec ASC
-        """, (color,))
+        
+        if object_type:
+            cursor.execute("""
+                SELECT * FROM events 
+                WHERE color = ? AND object_type = ?
+                ORDER BY timestamp_sec ASC
+            """, (color, object_type))
+        else:
+            cursor.execute("""
+                SELECT * FROM events 
+                WHERE color = ? 
+                ORDER BY timestamp_sec ASC
+            """, (color,))
         
         return [dict(row) for row in cursor.fetchall()]

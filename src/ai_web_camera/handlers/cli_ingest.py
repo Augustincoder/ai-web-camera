@@ -4,7 +4,7 @@ CLI Handler for the Video Ingest Phase.
 import argparse
 import sys
 from pathlib import Path
-import logging
+import structlog
 
 from rich.console import Console
 from rich.table import Table
@@ -14,7 +14,7 @@ from ai_web_camera.exceptions import AppError
 
 # Simple logging configuration for CLI
 logging.basicConfig(level=logging.WARNING)
-logger = logging.getLogger(__name__)
+logger = structlog.get_logger(__name__)
 console = Console()
 
 def parse_args() -> argparse.Namespace:

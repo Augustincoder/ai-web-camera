@@ -2,7 +2,7 @@
 CLI Handler for the Person Detection Phase.
 """
 import argparse
-import logging
+import structlog
 import sys
 from pathlib import Path
 
@@ -19,7 +19,7 @@ from ai_web_camera.models import BoundingBox
 
 # Simple logging configuration for CLI
 logging.basicConfig(level=logging.WARNING)
-logger = logging.getLogger(__name__)
+logger = structlog.get_logger(__name__)
 console = Console()
 
 

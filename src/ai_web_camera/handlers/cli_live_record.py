@@ -2,7 +2,7 @@
 CLI Handler for recording live IP Camera streams into manageable chunks.
 """
 import argparse
-import logging
+import structlog
 import sys
 import time
 from datetime import datetime
@@ -15,7 +15,7 @@ from ai_web_camera.core.video_writer import VideoWriter
 from ai_web_camera.exceptions import AppError
 
 logging.basicConfig(level=logging.WARNING)
-logger = logging.getLogger(__name__)
+logger = structlog.get_logger(__name__)
 console = Console()
 
 

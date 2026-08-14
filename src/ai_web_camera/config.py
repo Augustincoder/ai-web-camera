@@ -20,7 +20,7 @@ class AppConfig(BaseSettings):
 
     # --- Inference ---
     yolo_model_path: str = "models/yolo11s.pt"
-    detection_confidence: float = 0.40
+    detection_confidence: float = 0.60
     frame_stride: int = 4
     imgsz: int = 640
     device: str = "cuda"  # Auto-detects in app or can be overridden via env

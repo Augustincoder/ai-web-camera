@@ -2,7 +2,7 @@
 CLI Handler for the Color Detection Phase.
 """
 import argparse
-import logging
+import structlog
 import sys
 from pathlib import Path
 
@@ -19,7 +19,7 @@ from ai_web_camera.exceptions import AppError
 from ai_web_camera.models import BoundingBox, DetectionEvent
 
 logging.basicConfig(level=logging.WARNING)
-logger = logging.getLogger(__name__)
+logger = structlog.get_logger(__name__)
 console = Console()
 
 

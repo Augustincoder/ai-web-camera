@@ -2,7 +2,7 @@
 CLI Handler for Searching the database and extracting clips.
 """
 import argparse
-import logging
+import structlog
 import sys
 from pathlib import Path
 
@@ -14,7 +14,7 @@ from ai_web_camera.core.clipper import VideoClipper
 from ai_web_camera.exceptions import AppError
 
 logging.basicConfig(level=logging.WARNING)
-logger = logging.getLogger(__name__)
+logger = structlog.get_logger(__name__)
 console = Console()
 
 

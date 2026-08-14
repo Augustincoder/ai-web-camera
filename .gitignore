@@ -31,10 +31,12 @@ data/input/*
 data/previews/*
 data/clips/*
 data/db/*
+data/logs/*
 !data/input/.gitkeep
 !data/previews/.gitkeep
 !data/clips/.gitkeep
 !data/db/.gitkeep
+!data/logs/.gitkeep
 
 # Models
 models/*.pt

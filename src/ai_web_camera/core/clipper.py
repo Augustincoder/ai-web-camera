@@ -1,13 +1,13 @@
 """
 Video Clipper module to extract segments from a video using FFmpeg.
 """
-import logging
+import structlog
 import subprocess
 from pathlib import Path
 
 from ai_web_camera.exceptions import AppError
 
-logger = logging.getLogger(__name__)
+logger = structlog.get_logger(__name__)
 
 
 class VideoClipper:

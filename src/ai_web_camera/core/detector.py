@@ -1,8 +1,9 @@
 """
 Person Detection wrapper for YOLO models.
 """
-import logging
+import structlog
 from pathlib import Path
+import cv2
 
 import numpy as np
 
@@ -16,7 +17,7 @@ from ai_web_camera.constants import YOLO_PERSON_CLASS_ID
 from ai_web_camera.exceptions import InferenceError
 from ai_web_camera.models import BoundingBox
 
-logger = logging.getLogger(__name__)
+logger = structlog.get_logger(__name__)
 
 
 class PersonDetector:
@@ -53,14 +54,12 @@ class PersonDetector:
 
     def detect(self, frame: np.ndarray) -> list[BoundingBox]:
         """
-        Runs inference on a single frame and returns bounding boxes of detected people.
+        Runs inference on a single frame and returns bounding boxes of detected objects.
         """
         try:
-            # classes=[0] to detect only people
             results = self.model(
                 frame,
                 device=self.device,
-                classes=[YOLO_PERSON_CLASS_ID],
                 conf=config.detection_confidence,
                 imgsz=config.imgsz,
                 verbose=False
@@ -72,22 +71,24 @@ class PersonDetector:
         if not results:
             return bboxes
 
-        # results[0] because we passed a single frame
         boxes = results[0].boxes
         if boxes is None:
             return bboxes
 
         for box in boxes:
-            # Extract coordinates and confidence from tensors
             coords = box.xyxy[0].cpu().numpy()
             conf = float(box.conf[0].cpu().item())
+            class_id = int(box.cls[0].cpu().item())
+            object_type = self.model.names[class_id]
             
             bbox = BoundingBox(
                 x1=float(coords[0]),
                 y1=float(coords[1]),
                 x2=float(coords[2]),
                 y2=float(coords[3]),
-                confidence=conf
+                confidence=conf,
+                track_id=None,
+                object_type=object_type
             )
             bboxes.append(bbox)
             
@@ -99,13 +100,26 @@ class PersonDetector:
         Should be called consecutively on sequential frames.
         """
         try:
+            # 1. Convert to LAB color space for luminance manipulation
+            lab = cv2.cvtColor(frame, cv2.COLOR_BGR2LAB)
+            l_channel, a_channel, b_channel = cv2.split(lab)
+            
+            # 2. Apply CLAHE (Contrast Limited Adaptive Histogram Equalization) 
+            # to the L-channel (Lightness) to recover details in shadows/highlights
+            clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+            cl = clahe.apply(l_channel)
+            
+            # 3. Merge back and convert to BGR for YOLO
+            merged = cv2.merge((cl, a_channel, b_channel))
+            enhanced_frame = cv2.cvtColor(merged, cv2.COLOR_LAB2BGR)
+
             results = self.model.track(
-                frame,
+                enhanced_frame,
                 device=self.device,
-                classes=[YOLO_PERSON_CLASS_ID],
-                conf=0.15,
+                conf=config.detection_confidence,
+                iou=0.45,  # Stricter NMS to suppress overlapping duplicates
                 imgsz=config.imgsz,
-                persist=True,  # Crucial for maintaining tracking IDs across frames
+                persist=True,
                 tracker="bytetrack.yaml",
                 verbose=False
             )
@@ -122,9 +136,17 @@ class PersonDetector:
 
         for box in boxes:
             coords = box.xyxy[0].cpu().numpy()
-            conf = float(box.conf[0].cpu().item())
             
-            # tracking IDs might be None if the tracker hasn't confidently tracked it yet
+            # Filter out tiny objects (usually false positives / noise)
+            width = float(coords[2]) - float(coords[0])
+            height = float(coords[3]) - float(coords[1])
+            if width * height < 2500:
+                continue
+                
+            conf = float(box.conf[0].cpu().item())
+            class_id = int(box.cls[0].cpu().item())
+            object_type = self.model.names[class_id]
+            
             track_id = None
             if box.id is not None:
                 track_id = int(box.id[0].cpu().item())
@@ -135,8 +157,10 @@ class PersonDetector:
                 x2=float(coords[2]),
                 y2=float(coords[3]),
                 confidence=conf,
-                track_id=track_id
+                track_id=track_id,
+                object_type=object_type
             )
             bboxes.append(bbox)
             
+        logger.debug(f"Tracked {len(bboxes)} objects: {[b.object_type for b in bboxes]}")
         return bboxes

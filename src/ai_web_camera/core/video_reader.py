@@ -1,7 +1,7 @@
 """
 Video reading module for safe and efficient frame extraction.
 """
-import logging
+import structlog
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Generator, Any
@@ -11,7 +11,7 @@ import numpy as np
 
 from ai_web_camera.exceptions import MediaError, ResourceNotFoundError
 
-logger = logging.getLogger(__name__)
+logger = structlog.get_logger(__name__)
 
 
 @dataclass(frozen=True)
